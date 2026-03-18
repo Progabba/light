@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор освещенности</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      margin: 0;
+      padding: 15px;
+      color: #222;
+    }
+
+    .box {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 26px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    input, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cfd6e0;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 18px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #eef4ff;
+      line-height: 1.7;
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      margin-top: 24px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid #dbe3ee;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e8edf5;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f7f9fc;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .manual-note {
+      font-size: 13px;
+      color: #666;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Калькулятор освещенности</h1>
+    <div class="subtitle">
+      Выберите тип помещения или введите свою освещённость вручную
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="roomType">Тип помещения</label>
+        <select id="roomType" onchange="updateLuxFromType()">
+          <option value="300">Кабинет — 300 лк</option>
+          <option value="50">Санузел — 50 лк</option>
+          <option value="100">Коридор — 100 лк</option>
+          <option value="150">Кухня — 150 лк</option>
+          <option value="150">Спальня — 150 лк</option>
+          <option value="200">Гостиная — 200 лк</option>
+          <option value="100">Лестница — 100 лк</option>
+          <option value="200">Офис open space — 200 лк</option>
+          <option value="400">Рабочее место / чертежная — 400 лк</option>
+          <option value="500">Магазин / торговый зал — 500 лк</option>
+          <option value="custom">Свое значение</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="lux">Освещенность, лк</label>
+        <input id="lux" type="text" inputmode="decimal" placeholder="Например 300" value="300">
+        <div class="manual-note">Можно выбрать из списка выше или ввести вручную</div>
+      </div>
+
+      <div>
+        <label for="area">Площадь помещения, м²</label>
+        <input id="area" type="text" inputmode="decimal" placeholder="Например 18">
+      </div>
+
+      <div>
+        <label for="flux">Световой поток 1 светильника, лм</label>
+        <input id="flux" type="text" inputmode="decimal" placeholder="Например 3200">
+      </div>
+
+      <div>
+        <label for="reserveFactor">Коэффициент запаса</label>
+        <input id="reserveFactor" type="text" inputmode="decimal" value="1.2">
+      </div>
+
+      <div>
+        <label for="height">Высота помещения, м</label>
+        <input id="height" type="text" inputmode="decimal" value="3">
+      </div>
+    </div>
+
+    <button type="button" onclick="calculateLighting()">Рассчитать</button>
+
+    <div id="result" class="result">
+      Введите данные и нажмите «Рассчитать».
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Тип помещения</th>
+            <th>Рекомендуемая освещенность, лк</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Кабинет</td><td>300</td></tr>
+          <tr><td>Санузел</td><td>50</td></tr>
+          <tr><td>Коридор</td><td>100</td></tr>
+          <tr><td>Кухня</td><td>150</td></tr>
+          <tr><td>Спальня</td><td>150</td></tr>
+          <tr><td>Гостиная</td><td>200</td></tr>
+          <tr><td>Лестница</td><td>100</td></tr>
+          <tr><td>Офис open space</td><td>200</td></tr>
+          <tr><td>Рабочее место / чертежная</td><td>400</td></tr>
+          <tr><td>Магазин / торговый зал</td><td>500</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="hint">
+      Расчет упрощенный. В формуле учитываются освещённость, площадь, коэффициент запаса и поправка на высоту помещения.
+    </div>
+  </div>
+
+  <script>
+    function parseNumber(value) {
+      if (!value) return NaN;
+      value = String(value).replace(",", ".").replace(/\s+/g, "");
+      return parseFloat(value);
+    }
+
+    function updateLuxFromType() {
+      var roomType = document.getElementById("roomType").value;
+      var luxInput = document.getElementById("lux");
+
+      if (roomType !== "custom") {
+        luxInput.value = roomType;
+      } else {
+        luxInput.value = "";
+        luxInput.focus();
+      }
+    }
+
+    function getHeightFactor(height) {
+      if (height <= 3) return 1.0;
+      if (height <= 4) return 1.1;
+      if (height <= 5) return 1.2;
+      return 1.3;
+    }
+
+    function calculateLighting() {
+      var lux = parseNumber(document.getElementById("lux").value);
+      var area = parseNumber(document.getElementById("area").value);
+      var flux = parseNumber(document.getElementById("flux").value);
+      var reserveFactor = parseNumber(document.getElementById("reserveFactor").value);
+      var height = parseNumber(document.getElementById("height").value);
+      var result = document.getElementById("result");
+
+      if (
+        isNaN(lux) || isNaN(area) || isNaN(flux) ||
+        isNaN(reserveFactor) || isNaN(height) ||
+        lux <= 0 || area <= 0 || flux <= 0 || reserveFactor <= 0 || height <= 0
+      ) {
+        result.innerHTML = "Пожалуйста, заполните все поля корректно.";
+        return;
+      }
+
+      var heightFactor = getHeightFactor(height);
+      var totalLumens = area * lux * reserveFactor * heightFactor;
+      var exactQty = totalLumens / flux;
+      var minQty = Math.ceil(exactQty);
+
+      result.innerHTML =
+        "<b>Результат:</b><br>" +
+        "Освещенность: <b>" + lux.toFixed(0) + " лк</b><br>" +
+        "Площадь помещения: <b>" + area.toFixed(2) + " м²</b><br>" +
+        "Световой поток 1 светильника: <b>" + flux.toFixed(0) + " лм</b><br>" +
+        "Коэффициент запаса: <b>" + reserveFactor.toFixed(2) + "</b><br>" +
+        "Высота помещения: <b>" + height.toFixed(2) + " м</b><br>" +
+        "Поправочный коэффициент по высоте: <b>" + heightFactor.toFixed(2) + "</b><br>" +
+        "Требуемый суммарный световой поток: <b>" + totalLumens.toFixed(0) + " лм</b><br>" +
+        "Минимальное количество светильников: <b>" + minQty + " шт.</b><br><br>" +
+        "Точное расчетное значение: <b>" + exactQty.toFixed(2) + "</b>";
+    }
+  </script>
+</body>
+</html>
